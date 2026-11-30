@@ -47,27 +47,22 @@ test("homepage assets, project links and layout load cleanly", async ({
   );
 });
 
-test("background film plays, pauses and respects reduced motion", async ({
-  page,
-}) => {
+test("hero uses RSB imagery and one motion control", async ({ page }) => {
   await page.goto("./");
-  const film = page.locator("#hero-film");
-  await expect
-    .poll(() => film.evaluate((v) => v.currentTime), { timeout: 15000 })
-    .toBeGreaterThan(0.1);
-  await expect(film).toHaveJSProperty("muted", true);
-  await page.getByRole("button", { name: "Pause background film" }).click();
-  await expect(film).toHaveJSProperty("paused", true);
-  await page.getByRole("button", { name: "Play background film" }).click();
-  await expect(film).toHaveJSProperty("paused", false);
+  await expect(page.locator(".hero video")).toHaveCount(0);
+  await expect(page.locator(".hero-poster img")).toHaveAttribute(
+    "src",
+    /assets\/projects\/swasthi.webp$/,
+  );
+  await expect(page.locator(".hero-controls button:visible")).toHaveCount(1);
+  await expect(page.locator(".hero")).toHaveClass(/hero-motion/);
+  await page.getByRole("button", { name: "Pause hero animation" }).click();
+  await expect(page.locator(".hero")).not.toHaveClass(/hero-motion/);
+  await page.getByRole("button", { name: "Play hero animation" }).click();
+  await expect(page.locator(".hero")).toHaveClass(/hero-motion/);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await expect(film).not.toHaveAttribute("src");
-  await expect(film).toHaveJSProperty("paused", true);
-  await page.getByRole("button", { name: "Play background film" }).click();
-  await expect
-    .poll(() => film.evaluate((v) => v.currentTime), { timeout: 15000 })
-    .toBeGreaterThan(0.1);
+  await expect(page.locator(".hero")).not.toHaveClass(/hero-motion/);
+  await expect(page.locator("#hero-motion-toggle")).toBeHidden();
 });
 
 test("project cards form compact aligned rows", async ({ page }, testInfo) => {
@@ -95,9 +90,7 @@ test("project cards form compact aligned rows", async ({ page }, testInfo) => {
   );
 });
 
-test("project filters and discovery links show the correct collection", async ({
-  page,
-}) => {
+test("project filters show the correct collection", async ({ page }) => {
   await page.goto("./#projects");
   await page.getByRole("button", { name: "Commercial", exact: true }).click();
   await expect(page.locator(".project-grid .project-card:visible")).toHaveCount(
@@ -110,12 +103,6 @@ test("project filters and discovery links show the correct collection", async ({
   await page.getByRole("button", { name: "All projects", exact: true }).click();
   await expect(page.locator(".project-grid .project-card:visible")).toHaveCount(
     6,
-  );
-  await page
-    .getByRole("link", { name: "Commercial spaces", exact: true })
-    .click();
-  await expect(page.locator(".project-grid .project-card:visible")).toHaveCount(
-    2,
   );
 });
 
@@ -320,15 +307,54 @@ test("tagline erases, types the next phrase, pauses and respects reduced motion"
   await expect(page.locator(".hero-signature-name")).toHaveText(
     "Rupesh S Bagad",
   );
-  await page.getByRole("button", { name: "Pause text animation" }).click();
+  await page.getByRole("button", { name: "Pause hero animation" }).click();
   const paused = await page.locator(".typed-headline").textContent();
   await page.clock.runFor(8000);
   expect(await page.locator(".typed-headline").textContent()).toBe(paused);
-  await page.getByRole("button", { name: "Play text animation" }).click();
+  await page.getByRole("button", { name: "Play hero animation" }).click();
   await page.clock.runFor(7800);
   await expect(page.locator("#tagline-second")).toHaveText("next ambition.");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.runFor(10000);
   await expect(page.locator("#tagline-second")).toHaveText("next chapter.");
-  await expect(page.locator("#tagline-toggle")).toBeHidden();
+  await expect(page.locator("#hero-motion-toggle")).toBeHidden();
+});
+
+test("portrait galleries fit their images and enquiry shortcuts choose a topic", async ({
+  page,
+}) => {
+  await page.goto("./projects/swasthi/#gallery");
+  const portrait = page.locator(".gallery-open").last();
+  await portrait.scrollIntoViewIfNeeded();
+  await portrait.locator("img").evaluate((i) => i.decode());
+  const shape = await portrait
+    .locator("img")
+    .evaluate((img) => ({
+      display: img.clientWidth / img.clientHeight,
+      natural: img.naturalWidth / img.naturalHeight,
+    }));
+  expect(Math.abs(shape.display - shape.natural)).toBeLessThan(0.01);
+  await page
+    .locator(
+      '.project-enquiry-options a[data-reason="Plans and specifications"]',
+    )
+    .click();
+  await expect(page.locator("#reason")).toHaveValue("Plans and specifications");
+  await expect(page.locator("#name")).toBeInViewport();
+});
+
+test("mobile project navigation leaves room for content", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "Mobile navigation layout");
+  await page.goto("./projects/swasthi/#gallery");
+  expect(
+    await page
+      .locator(".project-subnav")
+      .evaluate((el) => getComputedStyle(el).position),
+  ).toBe("static");
+  expect(
+    (await page.locator(".site-header").boundingBox()).height,
+  ).toBeLessThanOrEqual(70);
+  await expect(page.locator(".gallery-open").first()).toBeInViewport();
 });

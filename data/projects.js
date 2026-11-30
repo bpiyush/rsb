@@ -19,7 +19,7 @@ export const projects = [
     tagline: "A fresh perspective on home.",
     headline: "A home with a distinct point of view.",
     intro:
-      "Swasthi brings a sculptural rhythm to residential architecture. Its layered balconies, contrasting finishes, and landscaped setting create a distinctive arrival — and a compelling place to imagine your next chapter.",
+      "Swasthi is part of the RSB residential collection in Nashik. Its elevation features layered balconies and contrasting light and dark finishes.",
     features: [
       [
         "A sculpted silhouette",
@@ -56,7 +56,7 @@ export const projects = [
     tagline: "A place for your next ambition.",
     headline: "Make room for what’s next.",
     intro:
-      "Abhivruddhi presents a confident commercial frontage. Broad glazing and strong vertical accents frame the storefronts, giving the development a distinctive presence at street level.",
+      "Abhivruddhi is part of the RSB commercial collection in Nashik. The front and corner elevations show glazed storefronts and vertical facade details.",
     features: [
       [
         "Street-facing character",
@@ -89,7 +89,7 @@ export const projects = [
     tagline: "Clean lines. Quiet character.",
     headline: "Clarity in every line.",
     intro:
-      "Shwet Elite is defined by a crisp architectural frame, generous-looking recesses, and a balanced arrangement of balconies. A restrained palette brings the composition together.",
+      "Shwet Elite is part of the RSB residential collection in Nashik. White framing and recessed balconies define its elevation.",
     features: [
       [
         "A clear architectural frame",
@@ -122,7 +122,7 @@ export const projects = [
     tagline: "Designed around everyday life.",
     headline: "A quieter kind of distinction.",
     intro:
-      "Shreesha Residency brings together a clean white frame, darker inset surfaces, and sheltered balconies. Its compact architectural composition makes a considered statement.",
+      "Shreesha Residency is part of the RSB residential collection in Nashik. The elevation pairs a white frame with darker inset balconies.",
     features: [
       [
         "A defined entrance",
@@ -155,7 +155,7 @@ export const projects = [
     tagline: "A distinctive business address.",
     headline: "Give your ambition a presence.",
     intro:
-      "Vardhan Square pairs a bold glazed facade with clean horizontal forms. The commercial elevation is composed around visibility, a strong corner identity, and a recognizable street presence.",
+      "Vardhan Square is part of the RSB commercial collection in Nashik. Its elevation features a glazed upper level and street-facing commercial frontage.",
     features: [
       [
         "A bold glazed face",
@@ -188,7 +188,7 @@ export const projects = [
     tagline: "Space to make your own.",
     headline: "A new angle on everyday living.",
     intro:
-      "Vinayaka Bliss combines open balconies with expressive rooflines and a layered facade. The elevation balances a lively silhouette with a consistent rhythm of residential spaces.",
+      "Vinayaka Bliss is part of the RSB residential collection in Nashik. Its elevation combines projecting balconies with angular rooflines.",
     features: [
       [
         "Expressive rooflines",

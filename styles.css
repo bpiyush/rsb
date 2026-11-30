@@ -23,9 +23,9 @@
   --ink: #123a3d;
   --dark: #0c282b;
   --text: #30494a;
-  --muted: #586b6b;
+  --muted: #435b5b;
   --gold: #dec294;
-  --gold-dark: #846638;
+  --gold-dark: #725426;
   --paper: #fff;
   --soft: #f2f5f3;
   --line: #d7dfdc;
@@ -145,7 +145,7 @@ textarea:focus-visible {
   padding-block: 120px;
 }
 .eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.18em;
   font-weight: 500;
   line-height: 1.6;
@@ -271,17 +271,42 @@ textarea:focus-visible {
   gap: 30px;
 }
 .brand {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
   flex-shrink: 0;
-  width: 118px;
-  height: 64px;
-  background: #fff;
-  overflow: hidden;
+  color: inherit;
 }
-.brand img {
-  width: 118px;
-  height: 64px;
-  object-fit: cover;
+.brand-mark {
+  font-family: var(--serif);
+  font-size: 3.2rem;
+  line-height: 0.9;
+  position: relative;
+  padding-bottom: 9px;
+  letter-spacing: -0.045em;
+}
+.brand-mark svg {
+  position: absolute;
+  width: 100%;
+  height: 12px;
+  bottom: 0;
+  left: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.brand-identity {
+  display: grid;
+  gap: 5px;
+}
+.brand-identity strong {
+  font: 500 0.875rem/1.2 var(--sans);
+  letter-spacing: 0.06em;
+}
+.brand-identity > span {
+  font: 400 0.625rem/1.3 var(--sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 .site-header nav {
   display: flex;
@@ -326,32 +351,19 @@ textarea:focus-visible {
   isolation: isolate;
   overflow: hidden;
 }
-.hero-poster,
-.hero-film {
+.hero-poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.hero-poster img,
-.hero-film {
+.hero-poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 55% 50%;
 }
-.hero-film {
-  opacity: 0;
-  transition: opacity 0.7s ease;
-}
-.film-ready .hero-film {
-  opacity: 1;
-}
-.film-caption {
-  font-size: 0.8125rem;
-  color: #f0ddbd;
-  letter-spacing: 0.04em;
-}
+
 .hero-shade {
   position: absolute;
   inset: 0;
@@ -427,41 +439,7 @@ textarea:focus-visible {
   border-bottom: 1px solid #ffffff60;
   padding-bottom: 4px;
 }
-.discovery-bar {
-  border-bottom: 1px solid var(--line);
-  background: var(--soft);
-}
-.discovery-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 40px;
-  min-height: 142px;
-}
-.discovery-inner > p {
-  font-family: var(--serif);
-  font-size: 2rem;
-  line-height: 1.15;
-  color: var(--ink);
-}
-.discovery-links {
-  display: flex;
-  gap: 40px;
-  font-size: 0.875rem;
-}
-.discovery-links a {
-  border-bottom: 1px solid #8c9e99;
-  padding-block: 8px;
-}
-.discovery-links a:hover {
-  color: var(--gold-dark);
-}
-.discovery-location {
-  font-size: 0.6875rem;
-  letter-spacing: 0.15em;
-  writing-mode: vertical-rl;
-  line-height: 1.4;
-}
+
 .story {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -517,7 +495,7 @@ textarea:focus-visible {
 .story-copy > p:not(.eyebrow) {
   color: var(--muted);
   margin-top: 20px;
-  font-size: 1rem;
+  font-size: 0.8125rem;
   line-height: 1.85;
 }
 .story-signature {
@@ -626,27 +604,7 @@ textarea:focus-visible {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.project-view {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 32px 24px 20px;
-  background: linear-gradient(transparent, #0b292bd9);
-  color: white;
-  font-size: 0.875rem;
-  letter-spacing: 0.02em;
-  transform: translateY(4px);
-  opacity: 0;
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
-}
-.project-link:hover .project-view,
-.project-link:focus-visible .project-view {
-  opacity: 1;
-  transform: none;
-}
+
 .project-caption {
   display: flex;
   align-items: center;
@@ -666,66 +624,7 @@ textarea:focus-visible {
   font-size: 0.875rem;
   margin-top: 4px;
 }
-.project-plus {
-  font-size: 1.5rem;
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #aebdb5;
-  border-radius: 50%;
-  flex-shrink: 0;
-  transition:
-    background 0.25s,
-    color 0.25s;
-}
-.project-link:hover .project-plus {
-  background: var(--ink);
-  color: white;
-}
-.belief {
-  height: 650px;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  color: #fff;
-}
-.belief-image,
-.belief-image img,
-.belief-overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.belief-image img {
-  object-fit: cover;
-  object-position: 50% 40%;
-}
-.belief-overlay {
-  background: linear-gradient(90deg, #09292ce8, #09292c30);
-}
-.belief-content {
-  position: relative;
-  z-index: 1;
-}
-.belief-content .eyebrow {
-  color: var(--gold);
-  margin-bottom: 25px;
-}
-.belief-content h2 {
-  color: white;
-  font-size: clamp(4rem, 6vw, 6rem);
-}
-.belief-content > p:not(.eyebrow) {
-  margin-top: 25px;
-  color: #edf0ee;
-}
-.belief-content .button {
-  margin-top: 28px;
-}
+
 .services {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
@@ -744,8 +643,7 @@ textarea:focus-visible {
   border-top: 1px solid var(--line);
 }
 .service-list details,
-.faq-list details,
-.detail-rows details {
+.faq-list details {
   border-bottom: 1px solid var(--line);
 }
 summary {
@@ -824,53 +722,7 @@ details[open] .toggle-symbol:after {
 .social-inner .button {
   margin-top: 30px;
 }
-.social-visual {
-  position: relative;
-  max-width: 470px;
-  width: 100%;
-  justify-self: end;
-  padding: 0 35px 35px 0;
-}
-.social-photo {
-  height: 460px;
-  overflow: hidden;
-  transform: rotate(3deg);
-  transition: transform 0.5s;
-}
-.social-photo > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.social-visual:hover .social-photo {
-  transform: rotate(0);
-}
-.social-card {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  left: 45px;
-  background: #fff;
-  color: var(--ink);
-  padding: 22px 25px;
-  display: grid;
-  grid-template-columns: 35px 1fr;
-  column-gap: 14px;
-  align-items: center;
-  box-shadow: 0 20px 30px #0920233b;
-}
-.social-card svg {
-  grid-row: span 2;
-  width: 30px;
-  height: 30px;
-}
-.social-card > span:nth-child(2) {
-  font-weight: 500;
-}
-.social-card > span:last-child {
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
+
 .contact {
   background: #f1f3ec;
 }
@@ -919,7 +771,7 @@ details[open] .toggle-symbol:after {
   border: 1px solid #d9dfd5;
 }
 .enquiry-form > .eyebrow {
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
   color: var(--gold-dark);
   margin-bottom: 14px;
 }
@@ -1081,10 +933,7 @@ select {
   width: 130px;
   height: 75px;
 }
-.footer-main > .brand > img {
-  width: 130px;
-  height: 75px;
-}
+
 .footer-main > p {
   font-family: var(--serif);
   font-size: 2rem;
@@ -1174,7 +1023,7 @@ dialog::backdrop {
 }
 .privacy-dialog > p:not(.eyebrow) {
   margin-top: 18px;
-  font-size: 1rem;
+  font-size: 0.8125rem;
 }
 .privacy-dialog a {
   text-decoration: underline;
@@ -1258,7 +1107,7 @@ dialog::backdrop {
   max-width: 1000px;
 }
 .project-hero-content > p:not(.eyebrow) {
-  font-size: 1.2rem;
+  font-size: 0.8125rem;
   color: #e8eeed;
   margin-top: 20px;
 }
@@ -1408,12 +1257,7 @@ dialog::backdrop {
 .elevation-gallery figcaption .text-link {
   font-size: 0.8125rem;
 }
-.design-features {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 65px;
-  padding-top: 20px;
-}
+
 .feature-rule {
   display: block;
   width: 40px;
@@ -1421,16 +1265,7 @@ dialog::backdrop {
   background: #ab8653;
   margin-bottom: 25px;
 }
-.design-features h3 {
-  font-size: 1.125rem;
-  margin-bottom: 15px;
-  color: var(--ink);
-}
-.design-features p {
-  font-size: 1rem;
-  color: var(--muted);
-  line-height: 1.85;
-}
+
 .project-details {
   background: var(--ink);
   color: #d4e3df;
@@ -1455,22 +1290,7 @@ dialog::backdrop {
   color: var(--gold);
   margin-top: 25px;
 }
-.detail-rows {
-  border-top: 1px solid #ffffff40;
-}
-.detail-rows details {
-  border-bottom-color: #ffffff40;
-}
-.detail-rows summary {
-  font-size: 1.125rem;
-  color: #fff;
-  padding-block: 23px;
-}
-.detail-rows details > p {
-  padding-bottom: 24px;
-  color: #d4e3df;
-  font-size: 1rem;
-}
+
 .related-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1578,9 +1398,7 @@ dialog::backdrop {
   .story-copy h2 {
     font-size: 4rem;
   }
-  .discovery-links {
-    gap: 24px;
-  }
+
   .project-grid {
     gap: 45px 28px;
   }
@@ -1613,9 +1431,6 @@ dialog::backdrop {
   .contact-intro h2 {
     font-size: 4.6rem;
   }
-  .design-features {
-    gap: 35px;
-  }
 }
 @media (max-width: 900px) {
   .wrap {
@@ -1634,10 +1449,7 @@ dialog::backdrop {
     width: 103px;
     height: 60px;
   }
-  .site-header .brand img {
-    width: 103px;
-    height: 60px;
-  }
+
   .site-header .button {
     font-size: 0.75rem;
     padding: 10px 17px;
@@ -1662,20 +1474,7 @@ dialog::backdrop {
       linear-gradient(90deg, #071c23ba, #071c2326),
       linear-gradient(0deg, #071c23e0, transparent 85%);
   }
-  .discovery-inner {
-    gap: 25px;
-    min-height: 135px;
-  }
-  .discovery-inner > p {
-    font-size: 1.8rem;
-  }
-  .discovery-links {
-    gap: 22px;
-    font-size: 0.8125rem;
-  }
-  .discovery-location {
-    display: none;
-  }
+
   .story {
     gap: 48px;
     grid-template-columns: 1fr 1fr;
@@ -1696,13 +1495,13 @@ dialog::backdrop {
     font-size: 0.4rem;
   }
   .story-copy .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
   }
   .story-copy h2 {
     font-size: 3.4rem;
   }
   .story-copy p:not(.eyebrow) {
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
     line-height: 1.8;
   }
   .section-heading {
@@ -1718,23 +1517,12 @@ dialog::backdrop {
   .project-caption p {
     font-size: 0.8125rem;
   }
-  .project-plus {
-    width: 35px;
-    height: 35px;
-    font-size: 1.2rem;
-  }
+
   .project-category {
     left: 15px;
     top: 15px;
   }
-  .project-view {
-    opacity: 1;
-    transform: none;
-    font-size: 0.8125rem;
-  }
-  .belief {
-    height: 580px;
-  }
+
   .services {
     grid-template-columns: 1fr;
     gap: 45px;
@@ -1757,18 +1545,12 @@ dialog::backdrop {
   .social-inner {
     gap: 45px;
   }
-  .social-photo {
-    height: 420px;
-  }
-  .social-card {
-    left: 10px;
-    padding: 20px;
-  }
+
   .social-inner h2 {
     font-size: 4.2rem;
   }
   .social-inner p:not(.eyebrow) {
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
   }
   .social-inner p br {
     display: none;
@@ -1827,15 +1609,7 @@ dialog::backdrop {
   .overview-copy > p {
     max-width: 800px;
   }
-  .design-features {
-    gap: 25px;
-  }
-  .design-features h3 {
-    font-size: 1rem;
-  }
-  .design-features p {
-    font-size: 0.9375rem;
-  }
+
   .project-page main > section:not(.project-hero) {
     scroll-margin-top: 65px;
   }
@@ -1853,8 +1627,7 @@ dialog::backdrop {
   .header-inner {
     height: 78px;
   }
-  .site-header .brand,
-  .site-header .brand img {
+  .site-header .brand {
     width: 100px;
     height: 58px;
   }
@@ -1924,7 +1697,7 @@ dialog::backdrop {
     bottom: 165px;
   }
   .hero-content .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
     letter-spacing: 0.15em;
     margin-bottom: 20px;
   }
@@ -1969,27 +1742,7 @@ dialog::backdrop {
     margin-left: auto;
     font-size: 0.6875rem;
   }
-  .discovery-inner {
-    padding-block: 25px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-  }
-  .discovery-inner > p {
-    font-size: 1.7rem;
-  }
-  .discovery-inner > p br {
-    display: none;
-  }
-  .discovery-links {
-    width: 100%;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 0.6875rem;
-  }
-  .discovery-links a {
-    padding-bottom: 6px;
-  }
+
   h2 {
     font-size: 3.1rem;
   }
@@ -2015,10 +1768,10 @@ dialog::backdrop {
     font-size: 3.5rem;
   }
   .story-copy .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
   }
   .story-copy p:not(.eyebrow) {
-    font-size: 1rem;
+    font-size: 0.8125rem;
   }
   .story-copy h2 {
     margin-bottom: 25px;
@@ -2031,7 +1784,7 @@ dialog::backdrop {
     margin-bottom: 28px;
   }
   .section-heading .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
     margin-bottom: 19px;
   }
   .section-heading > p {
@@ -2073,30 +1826,7 @@ dialog::backdrop {
   .project-caption p {
     font-size: 0.875rem;
   }
-  .project-view {
-    padding: 35px 19px 16px;
-  }
-  .belief {
-    height: 540px;
-  }
-  .belief-content h2 {
-    font-size: 3.8rem;
-  }
-  .belief-content .eyebrow {
-    font-size: 0.6875rem;
-  }
-  .belief-content > p:not(.eyebrow) {
-    font-size: 0.9375rem;
-  }
-  .belief-overlay {
-    background: linear-gradient(90deg, #09292ce8, #09292c66);
-  }
-  .belief-image img {
-    object-position: 70% 50%;
-  }
-  .belief-content .button {
-    font-size: 0.8125rem;
-  }
+
   .services {
     gap: 30px;
   }
@@ -2104,7 +1834,7 @@ dialog::backdrop {
     display: block;
   }
   .services-intro .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
     margin-bottom: 20px;
   }
   .services-intro > p:not(.eyebrow) {
@@ -2128,32 +1858,20 @@ dialog::backdrop {
     font-size: 3.6rem;
   }
   .social-inner .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
   }
-  .social-visual {
-    width: calc(100% - 14px);
-    max-width: 420px;
-    padding-right: 15px;
-    justify-self: start;
-  }
-  .social-photo {
-    height: 380px;
-  }
-  .social-card {
-    left: 35px;
-    padding: 18px 22px;
-  }
+
   .contact-layout {
     gap: 32px;
   }
   .contact-intro .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
   }
   .contact-intro h2 {
     font-size: 3.5rem;
   }
   .contact-intro > p:not(.eyebrow) {
-    font-size: 1rem;
+    font-size: 0.8125rem;
     margin-top: 24px;
   }
   .contact-details {
@@ -2193,7 +1911,7 @@ dialog::backdrop {
     font-size: 3rem;
   }
   .faq .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
   }
   .faq summary {
     font-size: 0.9375rem;
@@ -2206,8 +1924,7 @@ dialog::backdrop {
     gap: 30px 25px;
     padding-bottom: 35px;
   }
-  .footer-main > .brand,
-  .footer-main > .brand img {
+  .footer-main > .brand {
     width: 115px;
     height: 70px;
   }
@@ -2269,7 +1986,7 @@ dialog::backdrop {
     font-size: 2.8rem;
   }
   .privacy-dialog p:not(.eyebrow) {
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
   }
   .dialog-topbar .dialog-close {
     right: -12px;
@@ -2292,14 +2009,14 @@ dialog::backdrop {
     gap: 9px;
   }
   .project-hero .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
   }
   .project-hero h1 {
     font-size: clamp(3.8rem, 15vw, 6rem);
     overflow-wrap: anywhere;
   }
   .project-hero-content > p:not(.eyebrow) {
-    font-size: 1rem;
+    font-size: 0.8125rem;
     margin-top: 15px;
   }
   .project-hero-actions {
@@ -2338,7 +2055,7 @@ dialog::backdrop {
     font-size: 3.4rem;
   }
   .project-overview .eyebrow {
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
     margin-bottom: 21px;
   }
   .overview-copy > p {
@@ -2383,35 +2100,20 @@ dialog::backdrop {
     font-size: 0.6875rem;
     white-space: nowrap;
   }
-  .design-features {
-    grid-template-columns: 1fr;
-    gap: 30px;
-    padding-top: 5px;
-  }
+
   .feature-rule {
     margin-bottom: 17px;
     width: 30px;
   }
-  .design-features h3 {
-    font-size: 1.125rem;
-    margin-bottom: 9px;
-  }
-  .design-features p {
-    font-size: 1rem;
-  }
+
   .details-layout {
     gap: 35px;
   }
   .details-layout > div > p:not(.eyebrow) {
-    font-size: 1rem;
+    font-size: 0.8125rem;
     margin-top: 24px;
   }
-  .detail-rows summary {
-    font-size: 1rem;
-  }
-  .detail-rows details > p {
-    font-size: 0.9375rem;
-  }
+
   .related-grid {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -2472,10 +2174,7 @@ dialog::backdrop {
   .hero {
     min-height: 670px;
   }
-  .discovery-links {
-    gap: 10px;
-    font-size: 0.625rem;
-  }
+
   .project-hero-actions {
     flex-direction: column;
     align-items: flex-start;
@@ -2518,9 +2217,6 @@ dialog::backdrop {
     transform: none;
   }
   .button:hover {
-    transform: none;
-  }
-  .social-photo {
     transform: none;
   }
 }
@@ -2597,9 +2293,6 @@ dialog::backdrop {
   }
 }
 @media (max-width: 680px) {
-  .film-caption {
-    display: none;
-  }
   .hero-content {
     bottom: 145px;
   }
@@ -2640,17 +2333,7 @@ dialog::backdrop {
   text-transform: uppercase;
   color: #f0ddbd;
 }
-.hero-controls > .tagline-toggle {
-  width: auto;
-  height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 0;
-  font-size: 0.75rem;
-}
-.hero-controls > .tagline-toggle[hidden] {
-  display: none;
-}
+
 @media (max-width: 680px) {
   .hero-content .hero-headline {
     font-size: clamp(3rem, 12vw, 5.2rem);
@@ -2663,5 +2346,308 @@ dialog::backdrop {
   }
   .hero-signature-role {
     font-size: 0.6875rem;
+  }
+}
+
+/* Review refinements: clearer branding, compact content and natural image ratios. */
+.site-header .brand,
+.footer-main > .brand {
+  width: auto;
+  height: auto;
+  background: transparent;
+  overflow: visible;
+}
+.hero-poster img {
+  object-position: 58% 45%;
+  animation: elevation-drift 22s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.hero-motion .hero-poster img {
+  animation-play-state: running;
+}
+@keyframes elevation-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+.hero-project-caption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.875rem;
+  color: white;
+}
+.hero-project-caption > span {
+  border-left: 1px solid #ffffff70;
+  padding-left: 14px;
+  color: #f0ddbd;
+  font-size: 0.8125rem;
+}
+.hero-project-caption:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+#hero-motion-toggle[hidden] {
+  display: none;
+}
+.story-seal {
+  right: 0;
+  width: 140px;
+  height: 140px;
+  padding: 12px;
+  line-height: 1;
+}
+.story-seal > span {
+  font: 500 0.625rem/1.5 var(--sans);
+  letter-spacing: 0.06em;
+  text-align: center;
+  margin-top: 9px;
+  max-width: 100%;
+}
+.story-visual {
+  padding-right: 0;
+}
+.image-caption {
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+}
+.project-caption {
+  min-height: 134px;
+}
+.project-caption > div {
+  width: 100%;
+}
+.project-caption p {
+  font-size: 0.875rem;
+}
+.card-action {
+  display: inline-block;
+  margin-top: 13px;
+  font-size: 0.875rem;
+  color: var(--ink);
+  border-bottom: 1px solid currentColor;
+  line-height: 1.6;
+}
+.project-link:hover .card-action {
+  color: var(--gold-dark);
+}
+.social-section {
+  padding-block: 56px;
+}
+.social-inner {
+  grid-template-columns: 1fr auto;
+  gap: 45px;
+}
+.social-inner h2 {
+  font-size: clamp(2.4rem, 4vw, 3.5rem);
+}
+.social-inner .eyebrow {
+  margin-bottom: 12px;
+}
+.social-inner p:not(.eyebrow) {
+  margin-top: 14px;
+  font-size: 1rem;
+}
+.social-inner .button {
+  margin-top: 0;
+}
+.elevation-gallery figure {
+  width: min(100%, var(--gallery-width));
+  justify-self: center;
+}
+.gallery-open {
+  background: transparent;
+}
+.gallery-open > img {
+  height: auto;
+  max-height: none;
+  display: block;
+}
+.elevation-gallery figcaption {
+  flex-wrap: wrap;
+}
+.project-enquiry-options {
+  display: grid;
+  align-content: start;
+}
+.project-enquiry-options > p {
+  color: #e0ebe8;
+  margin-bottom: 24px;
+}
+.project-enquiry-options > a {
+  color: white;
+  padding: 18px 0;
+  border-top: 1px solid #ffffff50;
+}
+.project-enquiry-options > a:hover {
+  color: var(--gold);
+}
+.related-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.footer-main {
+  grid-template-columns: 1.3fr 1fr 0.8fr 1.5fr;
+  gap: 35px;
+}
+.footer-main > p {
+  font: 400 1rem/1.7 var(--sans);
+}
+.footer-contact,
+.footer-main nav {
+  font-size: 0.875rem;
+}
+@media (max-width: 1000px) {
+  .brand-identity strong {
+    font-size: 0.8125rem;
+  }
+  .brand-mark {
+    font-size: 2.7rem;
+  }
+  .brand {
+    gap: 10px;
+  }
+  .site-header nav {
+    gap: 20px;
+  }
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 680px) {
+  html {
+    scroll-padding-top: 76px;
+  }
+  .header-inner {
+    height: 68px;
+    gap: 12px;
+  }
+  .site-header nav {
+    top: 68px;
+  }
+  .brand-mark {
+    font-size: 2.5rem;
+  }
+  .brand-identity strong {
+    font-size: 0.8125rem;
+  }
+  .brand-identity > span {
+    font-size: 0.5625rem;
+  }
+  .hero-poster img {
+    object-position: 50% 30%;
+  }
+  .hero-content .eyebrow {
+    max-width: 280px;
+    line-height: 1.6;
+  }
+  .hero-project-caption {
+    display: none;
+  }
+  .hero-controls {
+    justify-content: space-between;
+  }
+  .story-seal {
+    width: 124px;
+    height: 124px;
+    right: 0;
+    bottom: 48px;
+    font-size: 2.7rem;
+  }
+  .story-seal > span {
+    font-size: 0.625rem;
+  }
+  .story-visual > img {
+    height: 360px;
+  }
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+  .project-category {
+    left: 8px;
+    top: 8px;
+    padding: 4px 6px;
+    font-size: 0.625rem;
+    letter-spacing: 0.02em;
+  }
+  .project-image {
+    aspect-ratio: 1;
+  }
+  .project-caption {
+    min-height: 0;
+    padding-top: 13px;
+  }
+  .project-caption h3 {
+    font-size: 1.5rem;
+    line-height: 1.1;
+    min-height: 2.2em;
+  }
+  .project-caption p {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    min-height: 3em;
+  }
+  .card-action {
+    margin-top: 8px;
+    font-size: 0.875rem;
+  }
+  .social-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .social-inner .button {
+    justify-self: start;
+  }
+  .project-page .project-subnav {
+    position: static;
+  }
+  .project-subnav > .wrap {
+    min-height: 54px;
+    padding-block: 10px;
+  }
+  .project-subnav .wrap > div {
+    gap: 14px;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .project-page main > section:not(.project-hero),
+  .project-page .enquiry-form {
+    scroll-margin-top: 0;
+  }
+  .project-facts > div {
+    font-size: 0.875rem;
+  }
+  .image-expand {
+    font-size: 0.8125rem;
+  }
+  .related-grid {
+    gap: 14px;
+  }
+  .related-grid .project-caption {
+    min-height: 0;
+  }
+  .related-grid .project-caption h3 {
+    font-size: 1.5rem;
+  }
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .footer-main nav {
+    flex-direction: row;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .footer-contact {
+    font-size: 0.875rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-poster img {
+    animation: none;
   }
 }

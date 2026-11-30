@@ -82,81 +82,12 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
 }
 
 const hero = $(".hero");
-if (hero) {
-  const film = $("#hero-film");
-  const toggle = $("#film-toggle");
-  let manualPause =
-    reducedMotion.matches || Boolean(navigator.connection?.saveData);
-  let inView = true;
-  let ready = false;
-  function updateControl() {
-    toggle.setAttribute(
-      "aria-label",
-      film.paused ? "Play background film" : "Pause background film",
-    );
-    toggle.firstElementChild.textContent = film.paused ? "▷" : "Ⅱ";
-  }
-  async function syncPlayback() {
-    if (!ready || manualPause || !inView || document.hidden) {
-      film.pause();
-      return;
-    }
-    if (!film.hasAttribute("src")) {
-      film.src = matchMedia("(max-width:680px)").matches
-        ? film.dataset.mobileSrc
-        : film.dataset.src;
-      film.muted = true;
-    }
-    try {
-      await film.play();
-    } catch {
-      /* The poster and play control remain available. */
-    }
-    updateControl();
-  }
-  toggle.addEventListener("click", () => {
-    manualPause = !film.paused;
-    ready = true;
-    syncPlayback();
-  });
-  film.addEventListener("playing", () => {
-    hero.classList.add("film-ready");
-    updateControl();
-  });
-  film.addEventListener("pause", updateControl);
-  film.addEventListener("error", () => {
-    hero.classList.remove("film-ready");
-    updateControl();
-  });
-  document.addEventListener("visibilitychange", syncPlayback);
-  reducedMotion.addEventListener("change", (event) => {
-    manualPause = event.matches || Boolean(navigator.connection?.saveData);
-    syncPlayback();
-  });
-  if ("IntersectionObserver" in window)
-    new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        syncPlayback();
-      },
-      { threshold: 0.1 },
-    ).observe(hero);
-  // Prioritize the immediate still image before downloading the muted film.
-  $(".hero-poster img")
-    .decode()
-    .catch(() => {})
-    .finally(() => {
-      ready = true;
-      syncPlayback();
-    });
-}
-
 // Keep a stable heading for assistive technology; only the visual copy changes.
 const typedHeadline = $(".typed-headline");
 if (typedHeadline) {
   const first = $("#tagline-first");
   const second = $("#tagline-second");
-  const toggle = $("#tagline-toggle");
+  const toggle = $("#hero-motion-toggle");
   const phrases = [
     ["Spaces for your", "next chapter."],
     ["A home for your", "new beginning."],
@@ -206,11 +137,16 @@ if (typedHeadline) {
       phase = "hold";
       render();
     }
-    toggle.textContent = paused ? "Play text" : "Pause text";
+    toggle.firstElementChild.textContent = paused ? "▷" : "Ⅱ";
+    hero.classList.toggle(
+      "hero-motion",
+      !paused && !reducedMotion.matches && visible && !document.hidden,
+    );
     toggle.setAttribute(
       "aria-label",
-      paused ? "Play text animation" : "Pause text animation",
+      paused ? "Play hero animation" : "Pause hero animation",
     );
+    toggle.title = toggle.getAttribute("aria-label");
     schedule(phase === "hold" ? 3200 : 80);
   }
   toggle.addEventListener("click", () => {
