@@ -43,9 +43,7 @@ test("project filters show the right collection", async ({ page }) => {
   await expect(page.locator(".project-card:visible")).toHaveCount(6);
   await page.getByRole("button", { name: "Commercial", exact: true }).click();
   await expect(page.locator(".project-card:visible")).toHaveCount(2);
-  await expect(
-    page.getByRole("button", { name: "Explore Abhivruddhi", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Abhivruddhi/ })).toBeVisible();
   await page.getByRole("button", { name: "Residential", exact: true }).click();
   await expect(page.locator(".project-card:visible")).toHaveCount(4);
   await page.getByRole("button", { name: "All projects" }).click();
@@ -56,9 +54,7 @@ test("gallery navigation, downloads, deep links and project enquiry work", async
   page,
 }) => {
   await page.goto("./#projects");
-  await page
-    .getByRole("button", { name: "Explore Swasthi", exact: true })
-    .click();
+  await page.getByRole("button", { name: /Swasthi/ }).click();
   const dialog = page.getByRole("dialog", { name: "Swasthi" });
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/#project-swasthi$/);
@@ -93,17 +89,11 @@ test("gallery navigation, downloads, deep links and project enquiry work", async
 
 test("gallery closes with Escape and back navigation", async ({ page }) => {
   await page.goto("./#projects");
-  await page
-    .getByRole("button", { name: "Explore Abhivruddhi", exact: true })
-    .click();
+  await page.getByRole("button", { name: /Abhivruddhi/ }).click();
   await page.keyboard.press("Escape");
   await expect(page.locator("#project-dialog")).not.toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Explore Abhivruddhi", exact: true }),
-  ).toBeFocused();
-  await page
-    .getByRole("button", { name: "Explore Abhivruddhi", exact: true })
-    .click();
+  await expect(page.getByRole("button", { name: /Abhivruddhi/ })).toBeFocused();
+  await page.getByRole("button", { name: /Abhivruddhi/ }).click();
   await page.goBack();
   await expect(page.locator("#project-dialog")).not.toBeVisible();
 });
