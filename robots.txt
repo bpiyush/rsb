@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /rsb/
+Sitemap: https://bpiyush.github.io/rsb/sitemap.xml
