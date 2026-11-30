@@ -19,7 +19,7 @@ test("homepage assets, project links and layout load cleanly", async ({
   });
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Rupesh S Bagad",
+    "Spaces for your next chapter.",
   );
   await expect(page.locator(".hero")).toContainText("next chapter.");
   await expect(page.locator(".project-grid .project-link")).toHaveCount(6);
@@ -302,4 +302,33 @@ test("mobile navigation and persistent contact links work on project pages", asy
   await page.locator('.mobile-contact a[href="#enquiry-form"]').click();
   await expect(page).toHaveURL(/#enquiry-form$/);
   await expect(page.locator("#name")).toBeInViewport();
+});
+
+test("tagline erases, types the next phrase, pauses and respects reduced motion", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("./");
+  await expect(page.locator("#tagline-second")).toHaveText("next chapter.");
+  await page.clock.runFor(3600);
+  expect(
+    (await page.locator("#tagline-second").textContent()).length,
+  ).toBeLessThan(13);
+  await page.clock.runFor(4000);
+  await expect(page.locator("#tagline-first")).toHaveText("A home for your");
+  await expect(page.locator("#tagline-second")).toHaveText("new beginning.");
+  await expect(page.locator(".hero-signature-name")).toHaveText(
+    "Rupesh S Bagad",
+  );
+  await page.getByRole("button", { name: "Pause text animation" }).click();
+  const paused = await page.locator(".typed-headline").textContent();
+  await page.clock.runFor(8000);
+  expect(await page.locator(".typed-headline").textContent()).toBe(paused);
+  await page.getByRole("button", { name: "Play text animation" }).click();
+  await page.clock.runFor(7800);
+  await expect(page.locator("#tagline-second")).toHaveText("next ambition.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.runFor(10000);
+  await expect(page.locator("#tagline-second")).toHaveText("next chapter.");
+  await expect(page.locator("#tagline-toggle")).toBeHidden();
 });

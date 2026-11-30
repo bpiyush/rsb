@@ -103,6 +103,8 @@ Asset and navigation paths work under `/rsb/`. For a different domain/path, upda
 
 ## Motion, accessibility, and privacy
 
+The hero headline cycles through three taglines with a typing and backspacing animation, while the Rupesh S Bagad signature stays fixed beneath it. Text animation has its own pause control, pauses outside the viewport and in hidden tabs, and displays the original tagline for reduced-motion preferences. Edit the `phrases` array in `app.js` to change the rotation; keep the initial HTML heading in the generator consistent.
+
 The homepage plays a muted, locally hosted architectural flythrough with a play/pause control. Playback pauses when the page is hidden or the hero is outside the viewport. Reduced-motion and data-saving preferences show a still image instead; visitors can explicitly play the film. The poster loads before video, and small screens receive a smaller MP4.
 
 Forms have explicit labels, dialogs have native focus trapping and Escape support, galleries support arrow keys, and closed dialogs return focus. A mobile contact bar links directly to the quick enquiry form. Automated accessibility checks supplement visual and keyboard review; they do not replace a complete human audit.

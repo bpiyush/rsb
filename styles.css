@@ -2615,40 +2615,53 @@ dialog::backdrop {
   }
 }
 
-/* Lead the opening section with the full brand name. */
-.hero-content .hero-brand {
-  font-size: clamp(3rem, 7.4vw, 7.75rem);
-  max-width: none;
-  line-height: 1.08;
+/* Keep both headline lines reserved while the words are typed and erased. */
+.typed-headline,
+.typed-line {
+  display: block;
 }
-.hero-brand-descriptor {
-  margin-top: 18px;
-  color: #f0ddbd;
-  font-size: 1.125rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+.typed-line {
+  min-height: 1.08em;
+  white-space: nowrap;
 }
-.hero-tagline {
-  margin-top: 42px;
+.hero-signature {
+  margin-top: 30px;
+}
+.hero-signature-name {
   font-family: var(--serif);
-  font-size: 2.5rem;
+  font-size: 2rem;
   line-height: 1.2;
+  color: #fff;
 }
-.hero-tagline + .hero-description {
-  margin-top: 15px;
+.hero-signature-role {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f0ddbd;
+}
+.hero-controls > .tagline-toggle {
+  width: auto;
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.75rem;
+}
+.hero-controls > .tagline-toggle[hidden] {
+  display: none;
 }
 @media (max-width: 680px) {
-  .hero-content .hero-brand {
-    font-size: clamp(2.5rem, 10.5vw, 4.25rem);
+  .hero-content .hero-headline {
+    font-size: clamp(3rem, 12vw, 5.2rem);
   }
-  .hero-brand-descriptor {
-    margin-top: 13px;
-    font-size: 0.875rem;
-    letter-spacing: 0.15em;
+  .hero-signature {
+    margin-top: 24px;
   }
-  .hero-tagline {
-    margin-top: 30px;
-    font-size: 1.9rem;
-    max-width: 300px;
+  .hero-signature-name {
+    font-size: 1.75rem;
+  }
+  .hero-signature-role {
+    font-size: 0.6875rem;
   }
 }

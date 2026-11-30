@@ -151,6 +151,85 @@ if (hero) {
     });
 }
 
+// Keep a stable heading for assistive technology; only the visual copy changes.
+const typedHeadline = $(".typed-headline");
+if (typedHeadline) {
+  const first = $("#tagline-first");
+  const second = $("#tagline-second");
+  const toggle = $("#tagline-toggle");
+  const phrases = [
+    ["Spaces for your", "next chapter."],
+    ["A home for your", "new beginning."],
+    ["Room for your", "next ambition."],
+  ];
+  let phrase = 0,
+    count = phrases[0].join("").length;
+  let phase = "hold",
+    timer,
+    paused = false,
+    visible = true;
+  function render() {
+    const [lineOne, lineTwo] = phrases[phrase];
+    first.textContent = lineOne.slice(0, count);
+    second.textContent = lineTwo.slice(0, Math.max(0, count - lineOne.length));
+  }
+  function schedule(delay) {
+    clearTimeout(timer);
+    if (!paused && !reducedMotion.matches && visible && !document.hidden)
+      timer = setTimeout(tick, delay);
+  }
+  function tick() {
+    if (phase === "hold") phase = "erase";
+    if (phase === "erase") {
+      count--;
+      render();
+      if (count === 0) {
+        phrase = (phrase + 1) % phrases.length;
+        phase = "type";
+        schedule(300);
+      } else schedule(40);
+    } else {
+      count++;
+      render();
+      if (count === phrases[phrase].join("").length) {
+        phase = "hold";
+        schedule(3200);
+      } else schedule(80);
+    }
+  }
+  function sync() {
+    clearTimeout(timer);
+    toggle.hidden = reducedMotion.matches;
+    if (reducedMotion.matches) {
+      phrase = 0;
+      count = phrases[0].join("").length;
+      phase = "hold";
+      render();
+    }
+    toggle.textContent = paused ? "Play text" : "Pause text";
+    toggle.setAttribute(
+      "aria-label",
+      paused ? "Play text animation" : "Pause text animation",
+    );
+    schedule(phase === "hold" ? 3200 : 80);
+  }
+  toggle.addEventListener("click", () => {
+    paused = !paused;
+    sync();
+  });
+  document.addEventListener("visibilitychange", sync);
+  reducedMotion.addEventListener("change", sync);
+  if ("IntersectionObserver" in window)
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.1 },
+    ).observe(hero);
+  sync();
+}
+
 function filterProjects(category) {
   $$(".filter").forEach((button) => {
     const active = button.dataset.filter === category;
