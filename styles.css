@@ -2614,3 +2614,41 @@ dialog::backdrop {
     min-height: 82px;
   }
 }
+
+/* Lead the opening section with the full brand name. */
+.hero-content .hero-brand {
+  font-size: clamp(3rem, 7.4vw, 7.75rem);
+  max-width: none;
+  line-height: 1.08;
+}
+.hero-brand-descriptor {
+  margin-top: 18px;
+  color: #f0ddbd;
+  font-size: 1.125rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.hero-tagline {
+  margin-top: 42px;
+  font-family: var(--serif);
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+.hero-tagline + .hero-description {
+  margin-top: 15px;
+}
+@media (max-width: 680px) {
+  .hero-content .hero-brand {
+    font-size: clamp(2.5rem, 10.5vw, 4.25rem);
+  }
+  .hero-brand-descriptor {
+    margin-top: 13px;
+    font-size: 0.875rem;
+    letter-spacing: 0.15em;
+  }
+  .hero-tagline {
+    margin-top: 30px;
+    font-size: 1.9rem;
+    max-width: 300px;
+  }
+}

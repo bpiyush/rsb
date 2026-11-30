@@ -19,7 +19,7 @@ test("homepage assets, project links and layout load cleanly", async ({
   });
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "next chapter.",
+    "Rupesh S Bagad",
   );
   await expect(page.locator(".hero")).toContainText("next chapter.");
   await expect(page.locator(".project-grid .project-link")).toHaveCount(6);
