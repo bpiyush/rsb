@@ -1,104 +1,236 @@
 import { test, expect } from "@playwright/test";
+const names = {
+  swasthi: "Swasthi",
+  abhivruddhi: "Abhivruddhi",
+  "shwet-elite": "Shwet Elite",
+  "shreesha-residency": "Shreesha Residency",
+  "vardhan-square": "Vardhan Square",
+  "vinayaka-bliss": "Vinayaka Bliss",
+};
 
-test("page and local assets load cleanly, without horizontal overflow", async ({
+test("homepage assets, project links and layout load cleanly", async ({
   page,
 }) => {
-  const errors = [];
-  const badResponses = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("response", (response) => {
-    if (response.status() >= 400) badResponses.push(response.url());
+  const errors = [],
+    failures = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("response", (r) => {
+    if (r.status() >= 400) failures.push(r.url());
   });
   await page.goto("./");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Spaces for life.Built with purpose.",
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "next chapter.",
   );
-  for (const image of await page.locator("main img").all()) {
-    await image.scrollIntoViewIfNeeded();
+  await expect(page.locator(".hero")).toContainText("next chapter.");
+  await expect(page.locator(".project-grid .project-link")).toHaveCount(6);
+  for (const img of await page
+    .locator(".project-grid img, .story img, .social-photo img")
+    .all()) {
+    await img.scrollIntoViewIfNeeded();
     await expect
-      .poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0))
+      .poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0))
       .toBe(true);
   }
-  await expect
-    .poll(() =>
-      page
-        .locator("main img")
-        .evaluateAll((images) =>
-          images.every((img) => img.complete && img.naturalWidth > 0),
-        ),
-    )
-    .toBe(true);
   expect(
     await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
+      () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
   expect(errors).toEqual([]);
-  expect(badResponses).toEqual([]);
-  await expect(page.locator('a[href="tel:+917588133334"]')).toBeVisible();
+  expect(failures).toEqual([]);
+  await expect(
+    page.locator('.footer-contact a[href="tel:+917588133334"]'),
+  ).toBeVisible();
+  await expect(page.locator(".social-inner a").first()).toHaveAttribute(
+    "href",
+    "https://www.instagram.com/rsbbuilders/reels/",
+  );
 });
 
-test("project filters show the right collection", async ({ page }) => {
+test("background film plays, pauses and respects reduced motion", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const film = page.locator("#hero-film");
+  await expect
+    .poll(() => film.evaluate((v) => v.currentTime), { timeout: 15000 })
+    .toBeGreaterThan(0.1);
+  await expect(film).toHaveJSProperty("muted", true);
+  await page.getByRole("button", { name: "Pause background film" }).click();
+  await expect(film).toHaveJSProperty("paused", true);
+  await page.getByRole("button", { name: "Play background film" }).click();
+  await expect(film).toHaveJSProperty("paused", false);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(film).not.toHaveAttribute("src");
+  await expect(film).toHaveJSProperty("paused", true);
+  await page.getByRole("button", { name: "Play background film" }).click();
+  await expect
+    .poll(() => film.evaluate((v) => v.currentTime), { timeout: 15000 })
+    .toBeGreaterThan(0.1);
+});
+
+test("project cards form compact aligned rows", async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./#projects");
-  await expect(page.locator(".project-card:visible")).toHaveCount(6);
-  await page.getByRole("button", { name: "Commercial", exact: true }).click();
-  await expect(page.locator(".project-card:visible")).toHaveCount(2);
-  await expect(page.getByRole("button", { name: /Abhivruddhi/ })).toBeVisible();
-  await page.getByRole("button", { name: "Residential", exact: true }).click();
-  await expect(page.locator(".project-card:visible")).toHaveCount(4);
-  await page.getByRole("button", { name: "All projects" }).click();
-  await expect(page.locator(".project-card:visible")).toHaveCount(6);
+  const boxes = await page
+    .locator(".project-grid .project-card")
+    .evaluateAll((cards) =>
+      cards.map((card) => {
+        const { x, y, height, width } = card.getBoundingClientRect();
+        return { x, y, height, width };
+      }),
+    );
+  expect(
+    Math.max(...boxes.map((b) => b.height)) -
+      Math.min(...boxes.map((b) => b.height)),
+  ).toBeLessThan(2);
+  if (testInfo.project.name === "desktop") {
+    expect(boxes[0].y).toBe(boxes[1].y);
+    expect(boxes[1].y).toBe(boxes[2].y);
+    expect(boxes[0].width).toBeLessThan(450);
+  }
+  await expect(page.locator("body")).not.toContainText(
+    "Architectural visualizations introduce",
+  );
 });
 
-test("gallery navigation, downloads, deep links and project enquiry work", async ({
+test("project filters and discovery links show the correct collection", async ({
   page,
 }) => {
   await page.goto("./#projects");
-  await page.getByRole("button", { name: /Swasthi/ }).click();
-  const dialog = page.getByRole("dialog", { name: "Swasthi" });
-  await expect(dialog).toBeVisible();
-  await expect(page).toHaveURL(/#project-swasthi$/);
-  await expect(page.locator("#gallery-count")).toHaveText("1 / 2");
-  await page.getByRole("button", { name: "Next image" }).click();
-  await expect(page.locator("#gallery-count")).toHaveText("2 / 2");
-  await expect(page.locator("#gallery-image")).toHaveAttribute(
-    "src",
-    "./assets/projects/swasthi-side.webp",
+  await page.getByRole("button", { name: "Commercial", exact: true }).click();
+  await expect(page.locator(".project-grid .project-card:visible")).toHaveCount(
+    2,
   );
-  await page.keyboard.press("ArrowLeft");
-  await expect(page.locator("#gallery-count")).toHaveText("1 / 2");
-  const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download elevation" }).click();
-  const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("RSB-swasthi-elevation.webp");
+  await page.getByRole("button", { name: "Residential", exact: true }).click();
+  await expect(page.locator(".project-grid .project-card:visible")).toHaveCount(
+    4,
+  );
+  await page.getByRole("button", { name: "All projects", exact: true }).click();
+  await expect(page.locator(".project-grid .project-card:visible")).toHaveCount(
+    6,
+  );
   await page
-    .getByRole("button", { name: "Enquire about this project" })
+    .getByRole("link", { name: "Commercial spaces", exact: true })
     .click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.locator("#project")).toHaveValue("Swasthi");
-  await expect(page.locator("#reason")).toHaveValue("Finding a home");
-  await expect(page).toHaveURL(/#contact$/);
-  await page.goto("./#project-vinayaka-bliss");
+  await expect(page.locator(".project-grid .project-card:visible")).toHaveCount(
+    2,
+  );
+});
+
+test("all six projects have directly accessible, independently reloadable pages", async ({
+  page,
+}) => {
+  for (const [slug, name] of Object.entries(names)) {
+    await page.goto(`./projects/${slug}/`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(page.locator("#enquiry-form")).toHaveAttribute(
+      "data-project-name",
+      name,
+    );
+    await expect(page.locator("#project")).toHaveValue(name);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `https://bpiyush.github.io/rsb/projects/${slug}/`,
+    );
+    await expect(page.locator(".gallery-open")).toHaveCount(
+      ["swasthi", "abhivruddhi"].includes(slug) ? 2 : 1,
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Vinayaka Bliss",
+  );
+});
+
+test("project cards navigate to pages and historic shared links still resolve", async ({
+  page,
+}) => {
+  await page.goto("./#projects");
+  await page.locator('.project-link[href="./projects/swasthi/"]').click();
+  await expect(page).toHaveURL(/\/projects\/swasthi\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Swasthi");
+  await page.goto("./#project-abhivruddhi");
+  await expect(page).toHaveURL(/\/projects\/abhivruddhi\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Abhivruddhi",
+  );
+});
+
+test("full image viewer supports keyboard navigation, downloads and focus return", async ({
+  page,
+}) => {
+  await page.goto("./projects/swasthi/#gallery");
+  const trigger = page.getByRole("button", {
+    name: "View full image: Swasthi front elevation with landscaped surroundings",
+  });
+  await trigger.click();
+  await expect(page.locator("#image-dialog")).toBeVisible();
+  await expect(page.locator("#viewer-count")).toHaveText("1 / 2");
+  await page.getByRole("button", { name: "Next image", exact: true }).click();
+  await expect(page.locator("#viewer-count")).toHaveText("2 / 2");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#viewer-count")).toHaveText("1 / 2");
+  const promise = page.waitForEvent("download");
+  await page.locator("#viewer-download").click();
+  expect((await promise).suggestedFilename()).toBe("RSB-swasthi.webp");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#image-dialog")).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await page.goto("./projects/shwet-elite/#gallery");
+  await page.locator(".gallery-open").click();
   await expect(
-    page.getByRole("dialog", { name: "Vinayaka Bliss" }),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Next image" })).toBeDisabled();
-  await page.getByRole("button", { name: "Close project details" }).click();
+    page.getByRole("button", { name: "Next image", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Close image viewer" }).click();
   await expect(page.locator("body")).not.toHaveClass("modal-open");
 });
 
-test("gallery closes with Escape and back navigation", async ({ page }) => {
-  await page.goto("./#projects");
-  await page.getByRole("button", { name: /Abhivruddhi/ }).click();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#project-dialog")).not.toBeVisible();
-  await expect(page.getByRole("button", { name: /Abhivruddhi/ })).toBeFocused();
-  await page.getByRole("button", { name: /Abhivruddhi/ }).click();
-  await page.goBack();
-  await expect(page.locator("#project-dialog")).not.toBeVisible();
+test("project enquiry validates and includes its project in WhatsApp and email", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.open = (...args) => {
+      window.lastHandoff = args[0];
+      return null;
+    };
+  });
+  await page.goto("./projects/swasthi/#contact");
+  await page.getByRole("button", { name: "Continue on WhatsApp" }).click();
+  expect(await page.evaluate(() => window.lastHandoff)).toBeUndefined();
+  await page.getByLabel("Your name").fill("Asha & Raj");
+  await page.getByLabel("Email or phone").fill("asha@example.com");
+  await page
+    .getByLabel("I’m interested in")
+    .selectOption("Arrange a site visit");
+  await page
+    .getByLabel("Your message")
+    .fill("We would like to visit on Saturday. Is 10:00 available?");
+  await page.getByRole("button", { name: "Continue on WhatsApp" }).click();
+  const wa = new URL(await page.evaluate(() => window.lastHandoff));
+  expect(wa.origin + wa.pathname).toBe("https://wa.me/917588133334");
+  expect(wa.searchParams.get("text")).toContain("Project: Swasthi");
+  expect(wa.searchParams.get("text")).toContain("Reason: Arrange a site visit");
+  expect(wa.searchParams.get("text")).toContain("Asha & Raj");
+  await expect(page.locator("#form-feedback")).toContainText(
+    "Review and send it in WhatsApp",
+  );
+  await page.getByRole("button", { name: "Use email instead" }).click();
+  const mail = new URL(await page.evaluate(() => window.lastHandoff));
+  expect(mail.protocol).toBe("mailto:");
+  expect(mail.pathname).toBe("piyushnbagad11@gmail.com");
+  expect(mail.searchParams.get("subject")).toBe("RSB enquiry: Swasthi");
+  expect(mail.searchParams.get("body")).toContain("Is 10:00 available?");
+  await expect(page.locator("#name")).toHaveValue("Asha & Raj");
 });
 
-test("enquiry validates inputs and encodes the selected reason and free text for both channels", async ({
+test("homepage enquiry supports selected projects and rejects whitespace", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -108,62 +240,28 @@ test("enquiry validates inputs and encodes the selected reason and free text for
     };
   });
   await page.goto("./#contact");
-  await page.getByRole("button", { name: "Continue on WhatsApp" }).click();
-  expect(await page.evaluate(() => window.lastHandoff)).toBeUndefined();
-  await page.getByLabel("Your name").fill("Asha & Raj");
-  await page.getByLabel("Email or phone").fill("asha@example.com");
-  await page
-    .getByLabel("I’m interested in")
-    .selectOption("Arrange a site visit");
-  await page
-    .getByRole("combobox", { name: "Project (optional)", exact: true })
-    .selectOption("Shwet Elite");
-  await page
-    .getByLabel("Your message")
-    .fill("We would like to visit on Saturday. Is 10:00 available?");
-  await page.getByRole("button", { name: "Continue on WhatsApp" }).click();
-  const whatsapp = new URL(await page.evaluate(() => window.lastHandoff));
-  expect(whatsapp.origin + whatsapp.pathname).toBe(
-    "https://wa.me/917588133334",
-  );
-  expect(whatsapp.searchParams.get("text")).toContain(
-    "Reason: Arrange a site visit",
-  );
-  expect(whatsapp.searchParams.get("text")).toContain("Project: Shwet Elite");
-  expect(whatsapp.searchParams.get("text")).toContain("Asha & Raj");
-  await expect(page.locator("#form-feedback")).toContainText(
-    "Review and send it in WhatsApp",
-  );
-  await page.getByRole("button", { name: "Use email instead" }).click();
-  const email = new URL(await page.evaluate(() => window.lastHandoff));
-  expect(email.protocol).toBe("mailto:");
-  expect(email.pathname).toBe("piyushnbagad11@gmail.com");
-  expect(email.searchParams.get("subject")).toBe("RSB enquiry: Shwet Elite");
-  expect(email.searchParams.get("body")).toContain("Is 10:00 available?");
-  await expect(page.locator("#name")).toHaveValue("Asha & Raj");
-  await expect(page.locator("#form-feedback")).toContainText(
-    "Review and send it in your email app",
-  );
-});
-
-test("whitespace-only enquiries are rejected", async ({ page }) => {
-  await page.addInitScript(() => {
-    window.open = () => {
-      window.opened = true;
-    };
-  });
-  await page.goto("./#contact");
   await page.locator("#name").fill("   ");
-  await page.locator("#reason").selectOption("General enquiry");
-  await page.locator("#message").fill("This message is long enough.");
+  await page.locator("#reason").selectOption("Commercial property");
+  await page.locator("#project").selectOption("Vardhan Square");
+  await page
+    .locator("#message")
+    .fill("Please share information about commercial spaces.");
+  await page.getByRole("button", { name: "Continue on WhatsApp" }).click();
+  expect(await page.locator("#name").evaluate((i) => i.validationMessage)).toBe(
+    "Please enter your name.",
+  );
+  await page.locator("#name").fill("Raj");
   await page.getByRole("button", { name: "Continue on WhatsApp" }).click();
   expect(
-    await page.locator("#name").evaluate((input) => input.validationMessage),
-  ).toBe("Please enter your name.");
-  expect(await page.evaluate(() => window.opened)).toBeUndefined();
+    new URL(await page.evaluate(() => window.lastHandoff)).searchParams.get(
+      "text",
+    ),
+  ).toContain("Project: Vardhan Square");
 });
 
-test("services, FAQ and privacy are usable", async ({ page }) => {
+test("service enquiry shortcuts, FAQ and privacy remain usable", async ({
+  page,
+}) => {
   await page.goto("./#services");
   await page.getByText("Turnkey & construction", { exact: true }).click();
   await page
@@ -187,21 +285,21 @@ test("services, FAQ and privacy are usable", async ({ page }) => {
   await expect(page.locator("#privacy-dialog")).not.toBeVisible();
 });
 
-test("mobile navigation opens, follows a section and closes", async ({
+test("mobile navigation and persistent contact links work on project pages", async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== "mobile", "Mobile-specific navigation");
-  await page.goto("./");
-  const toggle = page.getByRole("button", { name: "Open navigation" });
-  await toggle.click();
+  test.skip(testInfo.project.name !== "mobile", "Mobile-only controls");
+  await page.goto("./projects/swasthi/");
+  await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.locator("#main-nav")).toBeVisible();
   await page
     .locator("#main-nav")
     .getByRole("link", { name: "Our projects" })
     .click();
+  await expect(page).toHaveURL(/\/rsb\/#projects$/);
   await expect(page.locator("#main-nav")).not.toBeVisible();
-  await expect(page).toHaveURL(/#projects$/);
-  await toggle.click();
-  await page.keyboard.press("Escape");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.goto("./projects/swasthi/");
+  await page.locator('.mobile-contact a[href="#enquiry-form"]').click();
+  await expect(page).toHaveURL(/#enquiry-form$/);
+  await expect(page.locator("#name")).toBeInViewport();
 });
